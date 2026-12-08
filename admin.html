@@ -845,7 +845,16 @@
                 return;
             }
 
-            if (entered === currentCompany.admin_passcode) {
+            // Checked in the database; the passcode is never sent to the browser
+            const { data: passcodeOk, error: passcodeError } = await supabaseClient
+                .rpc('check_admin_passcode', { p_company_code: currentCompany.company_code, p_passcode: entered });
+
+            if (passcodeError) {
+                errorEl.textContent = 'Could not verify. Try again.';
+                return;
+            }
+
+            if (passcodeOk === true) {
                 sessionStorage.setItem(`admin_auth_${currentCompany.company_code}`, 'true');
                 showDashboard();
             } else {

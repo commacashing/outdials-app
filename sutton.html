@@ -975,19 +975,16 @@ let inboundCallsSubscribed = false;
                 btn.disabled = false; btn.textContent = 'Login'; return;
             }
 
-            // Validate password
-            const { data: compData, error: compError } = await supabaseClient
-                .from('companies')
-                .select('admin_passcode')
-                .eq('company_code', COMPANY_CODE)
-                .single();
+            // Validate password (checked in the database; the passcode is never sent to the browser)
+            const { data: passcodeOk, error: compError } = await supabaseClient
+                .rpc('check_admin_passcode', { p_company_code: COMPANY_CODE, p_passcode: password });
 
-            if (compError || !compData) {
+            if (compError) {
                 showError('Could not verify. Try again.');
                 btn.disabled = false; btn.textContent = 'Login'; return;
             }
 
-            if (password !== compData.admin_passcode) {
+            if (passcodeOk !== true) {
                 showError('Incorrect passcode.');
                 btn.disabled = false; btn.textContent = 'Login';
                 document.getElementById('passwordInput').value = ''; return;

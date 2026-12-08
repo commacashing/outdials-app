@@ -852,14 +852,17 @@
                 return;
             }
 
-            // Debug logging
-            console.log('Entered password:', password);
-            console.log('Expected password:', currentCompany.admin_password);
-            console.log('Match:', password === currentCompany.admin_password);
-            console.log('Company data:', currentCompany);
+            // Check password in the database; the passcode is never sent to the browser
+            const { data: passcodeOk, error: passcodeError } = await supabaseClient
+                .rpc('check_admin_passcode', { p_company_code: currentCompany.company_code, p_passcode: password });
 
-            // Check password
-            if (password === currentCompany.admin_passcode) {
+            if (passcodeError) {
+                errorDiv.textContent = 'Could not verify. Try again.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (passcodeOk === true) {
                 errorDiv.style.display = 'none';
                 document.getElementById('loginScreen').style.display = 'none';
                 document.getElementById('dashboardScreen').style.display = 'block';
