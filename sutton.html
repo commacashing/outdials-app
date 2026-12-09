@@ -1337,7 +1337,7 @@ supabaseSubscription = supabaseClient
             try {
                 let q = supabaseClient
                     .from('sutton_call_logs')
-                    .select('*')
+                    .select('id,session_id,contact_id,phone,name,company,list_source,call_sid,call_outcome,skip_reason,dialed_at,answered_at,ended_at,talk_duration_seconds,rep_phone,created_at,notes,event_type,contact_name,contact_company,licenses,years_at_firm,batch_id,all_call_sids,twilio_number,agent_id,call_index,details,call_duration,session_status,predictive_dial_batch_id,simultaneous_with_sids,was_voicemail_dropped,voicemail_drop_time,queued_for_callback,dialing_mode,conference_sid,abandonment_rate,team_name,age,file_id')
                     .eq('session_id', sid)
                     .order('created_at', { ascending: true })
                     .limit(500);
