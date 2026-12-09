@@ -1890,7 +1890,7 @@ const team = contact.team_name || '—';
     try {
         const res = await fetch(`${N8N_BASE}/save-sutton-note`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-webhook-secret': webhookSecret },
             body: JSON.stringify({ 
                 call_sid: callSid, 
                 contact_name: contact?.name, 
@@ -1920,7 +1920,7 @@ async function selectDisposition(callSid, disposition) {
     try {
         await fetch(`${N8N_BASE}/save-sutton-disposition`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-webhook-secret': webhookSecret },
             body: JSON.stringify({ 
                 call_sid: callSid, 
                 contact_name: contact?.name, 
@@ -1958,7 +1958,7 @@ async function exportDailyList() {
     try {
         const res = await fetch(`${N8N_BASE}/export-sutton-list`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-webhook-secret': webhookSecret },
             body: JSON.stringify({
                 file_id: fileId,
                 file_name: fileName,
@@ -1999,7 +1999,7 @@ async function markOptOut(callSid) {
     try {
         await fetch(`${N8N_BASE}/sutton-dnc`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-webhook-secret': webhookSecret },
             body: JSON.stringify({ 
                 contact_phone: contact.phone, 
                 contact_name: contact.name,
@@ -2030,7 +2030,7 @@ async function markOptOut(callSid) {
         try {
             const res = await fetch(`${N8N_BASE}/sync-sutton-lists`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'x-webhook-secret': webhookSecret },
                 body: JSON.stringify({ company_code: COMPANY_CODE })
             });
 
@@ -2170,7 +2170,7 @@ async function markOptOut(callSid) {
         try {
             await fetch(`${N8N_BASE}/save-sutton-note`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'x-webhook-secret': webhookSecret },
                 body: JSON.stringify({
                     call_sid: currentHeroCallSid,
                     contact_name: currentHeroContact.name,
@@ -2197,7 +2197,7 @@ async function markOptOut(callSid) {
         try {
             await fetch(`${N8N_BASE}/sutton-dnc`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'x-webhook-secret': webhookSecret },
                 body: JSON.stringify({
                     contact_phone: currentHeroContact.phone,
                     contact_name: currentHeroContact.name,
