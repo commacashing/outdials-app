@@ -13,6 +13,10 @@
   to = "/enrich.html"
   status = 200
 [[redirects]]
+  from = "/*/renewal"
+  to = "/renewal.html"
+  status = 200
+[[redirects]]
   from = "/dynasty"
   to = "/dynasty.html"
   status = 200

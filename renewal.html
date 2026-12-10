@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outdials Renewal Desk</title>
+    <link rel="icon" href="/icon.png">
+    <style>
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #0a0a0a;
+            --bg-card: #111111;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.5);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --green: rgba(34, 197, 94, 1);
+            --green-dim: rgba(34, 197, 94, 0.15);
+            --green-border: rgba(34, 197, 94, 0.3);
+            --red: rgba(239, 68, 68, 1);
+            --red-dim: rgba(239, 68, 68, 0.15);
+            --red-border: rgba(239, 68, 68, 0.35);
+            --amber: rgba(245, 158, 11, 1);
+            --amber-dim: rgba(245, 158, 11, 0.15);
+            --amber-border: rgba(245, 158, 11, 0.35);
+            --blue: rgba(59, 130, 246, 1);
+            --blue-dim: rgba(59, 130, 246, 0.15);
+            --blue-border: rgba(59, 130, 246, 0.35);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            font-size: 16px;
+        }
+
+        /* ── PASSCODE SCREEN ── */
+        .passcode-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px; }
+        .passcode-container { text-align: center; max-width: 380px; width: 100%; }
+        .nav-logo { display: flex; align-items: center; gap: 2px; font-size: 24px; font-weight: 700; color: var(--text-primary); justify-content: center; }
+        .passcode-container .nav-logo { margin-bottom: 40px; }
+        .broken-o { display: inline-block; width: 28px; height: 32px; }
+        .broken-o svg { width: 100%; height: 100%; }
+        .passcode-title { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+        .passcode-subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 32px; }
+        .passcode-input {
+            width: 100%; padding: 14px 18px; font-size: 18px; letter-spacing: 0.2em;
+            background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px;
+            color: var(--text-primary); text-align: center; font-family: inherit; margin-bottom: 16px; transition: border-color 0.2s;
+        }
+        .passcode-input:focus { outline: none; border-color: rgba(255, 255, 255, 0.3); }
+        .passcode-input.error { border-color: var(--red); animation: shake 0.3s ease; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+        .passcode-btn {
+            width: 100%; padding: 14px; font-size: 15px; font-weight: 600; background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 10px; cursor: pointer; transition: all 0.2s; font-family: inherit;
+        }
+        .passcode-btn:hover { background: rgba(255, 255, 255, 0.15); }
+        .passcode-error { color: var(--red); font-size: 13px; margin-top: 12px; min-height: 20px; }
+
+        /* ── TOP NAV ── */
+        .top-nav {
+            width: 100%; padding: 16px 40px; display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--border-color); position: sticky; top: 0; background: var(--bg-primary); z-index: 100;
+        }
+        .nav-left { display: flex; align-items: center; gap: 16px; }
+        .nav-title { font-size: 13px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+        .nav-right { display: flex; align-items: center; gap: 16px; }
+        .nav-company { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+        .plan-badge {
+            padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+            background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); color: var(--text-secondary);
+        }
+        .plan-badge.premium { background: var(--green-dim); border-color: var(--green-border); color: var(--green); }
+        .btn-ghost {
+            background: transparent; border: 1px solid var(--border-color); color: var(--text-primary); padding: 8px 16px;
+            font-size: 13px; font-weight: 500; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-family: inherit;
+        }
+        .btn-ghost:hover { background: var(--bg-secondary); }
+
+        /* ── MAIN ── */
+        .main { max-width: 1200px; margin: 0 auto; padding: 32px 40px 60px; }
+        .section-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); margin-bottom: 12px; }
+
+        /* Upload */
+        .upload-panel {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 20px 24px;
+            display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px;
+        }
+        .upload-panel .file-name { flex: 1; min-width: 180px; font-size: 14px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .upload-panel .file-name.chosen { color: var(--text-primary); }
+        .btn-primary {
+            background: var(--text-primary); color: #000; border: none; padding: 10px 18px; font-size: 14px; font-weight: 600;
+            border-radius: 8px; cursor: pointer; font-family: inherit; transition: opacity 0.2s;
+        }
+        .btn-primary:disabled { opacity: 0.35; cursor: default; }
+        .upload-note { font-size: 13px; color: var(--text-secondary); min-height: 18px; margin-bottom: 8px; }
+        .upload-note.ok { color: var(--green); }
+        .upload-note.bad { color: var(--red); }
+        .skipped-list { font-size: 13px; color: var(--text-secondary); margin: 0 0 8px 18px; }
+        .skipped-list li { margin-bottom: 2px; }
+        .last-upload { font-size: 13px; color: var(--text-secondary); margin: 16px 0 28px; }
+
+        /* Tiles */
+        .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 8px; }
+        .tile { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 20px 22px; }
+        .tile-num { font-size: 36px; font-weight: 700; line-height: 1.1; }
+        .tile-label { font-size: 13px; color: var(--text-secondary); margin-top: 6px; }
+        .tile.red .tile-num { color: var(--red); }
+        .tile.amber .tile-num { color: var(--amber); }
+        .tile.green .tile-num { color: var(--green); }
+        .tiles-note { font-size: 12px; color: var(--text-secondary); margin-bottom: 36px; }
+
+        /* Carousel */
+        .carousel-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+        .carousel-count { font-size: 13px; color: var(--text-secondary); }
+        .carousel { display: flex; align-items: center; gap: 12px; }
+        .arrow {
+            flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-color);
+            background: var(--bg-card); color: var(--text-primary); font-size: 18px; cursor: pointer; font-family: inherit;
+        }
+        .arrow:disabled { opacity: 0.25; cursor: default; }
+        .viewport { flex: 1; overflow: hidden; }
+        .track { display: flex; gap: 16px; transition: transform 0.35s ease; align-items: stretch; }
+        .card {
+            flex: 0 0 calc((100% - 32px) / 3); background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; min-width: 0;
+        }
+        .card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .flag {
+            padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid;
+        }
+        .flag.high { background: var(--red-dim); border-color: var(--red-border); color: var(--red); }
+        .flag.watch { background: var(--amber-dim); border-color: var(--amber-border); color: var(--amber); }
+        .flag.cross { background: var(--blue-dim); border-color: var(--blue-border); color: var(--blue); }
+        .reason { color: var(--text-secondary); font-size: 12px; }
+        .card-name { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+        .card-name strong { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .muted { color: var(--text-secondary); }
+        .row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .row span { overflow: hidden; text-overflow: ellipsis; }
+        .tag { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; color: var(--blue); border: 1px solid var(--blue-border); border-radius: 6px; padding: 2px 6px; }
+        .renew-line { font-weight: 600; }
+        .price-line .up { color: var(--red); font-weight: 600; }
+        .price-line .down { color: var(--green); font-weight: 600; }
+        .email-box { border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+        .email-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); }
+        .lock { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--green); }
+        .email-text {
+            width: 100%; min-height: 110px; resize: vertical; background: var(--bg-secondary); color: var(--text-primary);
+            border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; font-family: inherit; font-size: 12px; line-height: 1.45;
+        }
+        .email-text.locked { filter: blur(3px); pointer-events: none; user-select: none; }
+        .email-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .demo-note { font-size: 11px; color: var(--text-secondary); }
+        .btn-small {
+            background: rgba(255,255,255,0.1); color: var(--text-primary); border: 1px solid var(--border-color);
+            padding: 7px 14px; font-size: 12px; font-weight: 600; border-radius: 8px; cursor: pointer; font-family: inherit;
+        }
+        .btn-small:disabled { opacity: 0.35; cursor: default; }
+        .book-bar { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 28px; }
+        .empty { background: var(--bg-card); border: 1px dashed var(--border-color); border-radius: 14px; padding: 40px; text-align: center; color: var(--text-secondary); font-size: 14px; }
+        .hidden { display: none !important; }
+
+        @media (max-width: 1000px) {
+            .card { flex-basis: calc((100% - 16px) / 2); }
+            .tiles { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 700px) {
+            .top-nav { padding: 14px 18px; }
+            .nav-title, .nav-company { display: none; }
+            .main { padding: 24px 18px 48px; }
+            .card { flex-basis: 100%; }
+            .arrow { width: 32px; height: 32px; font-size: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Passcode screen -->
+    <div id="passcodeScreen" class="passcode-screen">
+        <div class="passcode-container">
+            <div class="nav-logo">
+                <span class="broken-o">
+                    <svg viewBox="0 0 42 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <mask id="slitMask">
+                                <rect width="42" height="48" fill="white"/>
+                                <line x1="25" y1="20" x2="33" y2="8" stroke="black" stroke-width="5" stroke-linecap="round"/>
+                            </mask>
+                        </defs>
+                        <circle cx="21" cy="24" r="18" stroke="currentColor" stroke-width="6" fill="none" mask="url(#slitMask)"/>
+                    </svg>
+                </span>
+                <span>utDials</span>
+            </div>
+            <div class="passcode-title">Renewal Desk</div>
+            <div class="passcode-subtitle" id="passcodeCompanyName">Loading...</div>
+            <input type="password" id="passcodeInput" class="passcode-input" placeholder="••••••••"
+                   onkeydown="if(event.key==='Enter') submitPasscode()" autocomplete="off" />
+            <button class="passcode-btn" onclick="submitPasscode()">Log in</button>
+            <div class="passcode-error" id="passcodeError"></div>
+        </div>
+    </div>
+
+    <!-- Renewal desk -->
+    <div id="desk" class="hidden">
+        <nav class="top-nav">
+            <div class="nav-left">
+                <div class="nav-logo">
+                    <span class="broken-o">
+                        <svg viewBox="0 0 42 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <mask id="slitMaskNav">
+                                    <rect width="42" height="48" fill="white"/>
+                                    <line x1="25" y1="20" x2="33" y2="8" stroke="black" stroke-width="5" stroke-linecap="round"/>
+                                </mask>
+                            </defs>
+                            <circle cx="21" cy="24" r="18" stroke="currentColor" stroke-width="6" fill="none" mask="url(#slitMaskNav)"/>
+                        </svg>
+                    </span>
+                    <span>utDials</span>
+                </div>
+                <span class="nav-title">Renewal Desk</span>
+            </div>
+            <div class="nav-right">
+                <span class="nav-company" id="navCompany"></span>
+                <span class="plan-badge" id="planBadge">Basic</span>
+                <button class="btn-ghost" onclick="logout()">Log out</button>
+            </div>
+        </nav>
+
+        <main class="main">
+            <div class="section-label">Upload a renewal list</div>
+            <div class="upload-panel">
+                <button class="btn-ghost" onclick="document.getElementById('fileInput').click()">Choose file</button>
+                <input type="file" id="fileInput" class="hidden" accept=".xlsx,.xls,.csv" onchange="pickFile(this)">
+                <span class="file-name" id="fileName">Excel (.xlsx, .xls) or CSV</span>
+                <button class="btn-primary" id="uploadBtn" onclick="uploadFile()" disabled>Upload</button>
+            </div>
+            <div class="upload-note" id="uploadNote"></div>
+            <ul class="skipped-list" id="skippedList"></ul>
+            <div class="last-upload" id="lastUpload"></div>
+
+            <div id="noUpload" class="empty hidden">No renewal list uploaded yet. Upload one above to see who to call.</div>
+
+            <div id="results" class="hidden">
+                <div class="tiles">
+                    <div class="tile"><div class="tile-num" id="tRenewals">0</div><div class="tile-label">Renewals in the next 60 days</div></div>
+                    <div class="tile amber"><div class="tile-num" id="tCall">0</div><div class="tile-label">Need a call</div></div>
+                    <div class="tile red"><div class="tile-num" id="tCancel">0</div><div class="tile-label">Likely to cancel</div></div>
+                    <div class="tile green"><div class="tile-num" id="tFine">0</div><div class="tile-label">Fine</div></div>
+                </div>
+                <div class="tiles-note" id="tilesNote"></div>
+
+                <div class="carousel-head">
+                    <div class="section-label" style="margin:0">Clients to call</div>
+                    <div class="carousel-count" id="cardCount"></div>
+                </div>
+                <div id="noCards" class="empty hidden">Nobody needs a call in the next 60 days.</div>
+                <div class="carousel" id="carousel">
+                    <button class="arrow" id="prevBtn" onclick="slide(-1)" aria-label="Previous cards">&#8249;</button>
+                    <div class="viewport"><div class="track" id="track"></div></div>
+                    <button class="arrow" id="nextBtn" onclick="slide(1)" aria-label="Next cards">&#8250;</button>
+                </div>
+
+                <div class="book-bar">
+                    <button class="btn-small" id="bookBtn" onclick="demoOnly(this)">Book calls to my calendar</button>
+                    <span class="lock" id="bookLock">Premium</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const N8N_BASE = 'https://primary-production-0bff2.up.railway.app/webhook';
+        const MAX_FILE_MB = 10;
+
+        let supabaseClient = null;
+        let company = null;          // { company_code, company_name }
+        let webhookSecret = '';
+        let isPremium = false;
+        let cards = [];
+        let pos = 0;                 // index of the first card in view
+        let chosenFile = null;
+
+        // ── START ──
+        window.addEventListener('DOMContentLoaded', start);
+        window.addEventListener('resize', () => render());
+
+        async function start() {
+            const code = (window.location.pathname.split('/').filter(Boolean)[0] || '').toLowerCase();
+            if (!code || code === 'renewal' || code === 'renewal.html') {
+                setPasscodeError('This link is missing the agency name.');
+                document.getElementById('passcodeCompanyName').textContent = '';
+                return;
+            }
+            try {
+                const [initRes, cfgRes] = await Promise.all([
+                    fetch('/.netlify/functions/supabase-init', { method: 'POST' }),
+                    fetch('/.netlify/functions/get-config')
+                ]);
+                const { url, key } = await initRes.json();
+                webhookSecret = (await cfgRes.json()).webhookSecret || '';
+                supabaseClient = window.supabase.createClient(url, key);
+
+                const { data, error } = await supabaseClient
+                    .from('companies')
+                    .select('company_code, company_name')
+                    .eq('company_code', code)
+                    .eq('active', true)
+                    .single();
+                if (error || !data) {
+                    setPasscodeError(`Agency "${code}" not found.`);
+                    document.getElementById('passcodeCompanyName').textContent = '';
+                    return;
+                }
+                company = data;
+                document.getElementById('passcodeCompanyName').textContent = data.company_name;
+                if (sessionStorage.getItem(`renewal_auth_${code}`) === 'true') showDesk();
+            } catch (e) {
+                setPasscodeError('Could not connect. Please refresh.');
+            }
+        }
+
+        function setPasscodeError(msg) { document.getElementById('passcodeError').textContent = msg; }
+
+        // ── LOGIN ──
+        async function submitPasscode() {
+            const input = document.getElementById('passcodeInput');
+            const entered = input.value.trim();
+            if (!entered) return;
+            if (!company) { setPasscodeError('Still loading. Please wait.'); return; }
+
+            // Checked in the database; the passcode is never sent to the browser
+            const { data: ok, error } = await supabaseClient
+                .rpc('check_admin_passcode', { p_company_code: company.company_code, p_passcode: entered });
+            if (error) { setPasscodeError('Could not verify. Try again.'); return; }
+            if (ok === true) {
+                sessionStorage.setItem(`renewal_auth_${company.company_code}`, 'true');
+                input.value = '';
+                showDesk();
+            } else {
+                input.classList.add('error');
+                setPasscodeError('Incorrect passcode.');
+                input.value = '';
+                setTimeout(() => input.classList.remove('error'), 500);
+            }
+        }
+
+        function showDesk() {
+            document.getElementById('passcodeScreen').classList.add('hidden');
+            document.getElementById('desk').classList.remove('hidden');
+            document.getElementById('navCompany').textContent = company.company_name;
+            loadResults();
+        }
+
+        function logout() {
+            sessionStorage.removeItem(`renewal_auth_${company.company_code}`);
+            window.location.reload();
+        }
+
+        // ── CALL n8n ──
+        async function callN8n(path, body) {
+            const res = await fetch(`${N8N_BASE}/${path}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-webhook-secret': webhookSecret },
+                body: JSON.stringify(body)
+            });
+            let data = null;
+            try { data = await res.json(); } catch (e) { /* not JSON */ }
+            if (!res.ok || !data || data.ok === false) {
+                const msg = (data && data.error) || (res.status === 403 ? 'Could not connect. Please refresh.' : `Something went wrong (${res.status}).`);
+                const err = new Error(msg);
+                err.data = data;
+                throw err;
+            }
+            return data;
+        }
+
+        // ── UPLOAD ──
+        function pickFile(input) {
+            chosenFile = input.files && input.files[0] ? input.files[0] : null;
+            const nameEl = document.getElementById('fileName');
+            nameEl.textContent = chosenFile ? chosenFile.name : 'Excel (.xlsx, .xls) or CSV';
+            nameEl.classList.toggle('chosen', !!chosenFile);
+            document.getElementById('uploadBtn').disabled = !chosenFile;
+            setNote('', '');
+            document.getElementById('skippedList').innerHTML = '';
+        }
+
+        function setNote(text, kind) {
+            const el = document.getElementById('uploadNote');
+            el.textContent = text;
+            el.className = 'upload-note' + (kind ? ' ' + kind : '');
+        }
+
+        function readAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onload = () => resolve(String(r.result).split(',')[1] || '');
+                r.onerror = () => reject(new Error('Could not read the file.'));
+                r.readAsDataURL(file);
+            });
+        }
+
+        async function uploadFile() {
+            if (!chosenFile) return;
+            if (!/\.(xlsx|xls|csv)$/i.test(chosenFile.name)) {
+                setNote('Please upload an Excel (.xlsx or .xls) or CSV file.', 'bad');
+                return;
+            }
+            if (chosenFile.size > MAX_FILE_MB * 1024 * 1024) {
+                setNote(`The file is over ${MAX_FILE_MB} MB.`, 'bad');
+                return;
+            }
+            const btn = document.getElementById('uploadBtn');
+            btn.disabled = true;
+            btn.textContent = 'Checking...';
+            setNote('Reading the list and flagging clients...', '');
+            document.getElementById('skippedList').innerHTML = '';
+            try {
+                const file_base64 = await readAsBase64(chosenFile);
+                const data = await callN8n('renewal-upload', {
+                    company_code: company.company_code,
+                    file_name: chosenFile.name,
+                    file_base64
+                });
+                const saved = data.counts ? data.counts.saved : 0;
+                const skipped = data.skipped || [];
+                setNote(`Saved ${saved} client${saved === 1 ? '' : 's'}.` + (skipped.length ? ` Skipped ${skipped.length}:` : ''), 'ok');
+                showSkipped(skipped);
+                await loadResults();
+            } catch (e) {
+                setNote(e.message, 'bad');
+                showSkipped((e.data && e.data.skipped) || []);
+            } finally {
+                btn.textContent = 'Upload';
+                btn.disabled = !chosenFile;
+            }
+        }
+
+        function showSkipped(list) {
+            const ul = document.getElementById('skippedList');
+            ul.innerHTML = '';
+            list.forEach(s => {
+                const li = document.createElement('li');
+                li.textContent = `Row ${s.row}${s.client_name ? ', ' + s.client_name : ''}: ${s.reason}`;
+                ul.appendChild(li);
+            });
+        }
+
+        // ── RESULTS ──
+        async function loadResults() {
+            try {
+                const data = await callN8n('renewal-results', { company_code: company.company_code });
+                isPremium = !!(data.agency && data.agency.is_premium);
+                const badge = document.getElementById('planBadge');
+                badge.textContent = isPremium ? 'Premium' : 'Basic';
+                badge.classList.toggle('premium', isPremium);
+
+                if (!data.has_upload) {
+                    document.getElementById('noUpload').classList.remove('hidden');
+                    document.getElementById('results').classList.add('hidden');
+                    document.getElementById('lastUpload').textContent = '';
+                    return;
+                }
+                document.getElementById('noUpload').classList.add('hidden');
+                document.getElementById('results').classList.remove('hidden');
+
+                const u = data.upload || {};
+                document.getElementById('lastUpload').textContent =
+                    `Showing ${u.file_name || 'the newest list'}, uploaded ${fmtDateTime(u.uploaded_at)}, ${u.client_count || 0} clients.`;
+
+                const s = data.stats || {};
+                document.getElementById('tRenewals').textContent = s.renewals_in_window || 0;
+                document.getElementById('tCall').textContent = s.need_a_call || 0;
+                document.getElementById('tCancel').textContent = s.likely_to_cancel || 0;
+                document.getElementById('tFine').textContent = s.fine || 0;
+                const notes = [`${s.outside_window || 0} outside the 60-day window`];
+                if (s.do_not_contact) notes.push(`${s.do_not_contact} marked do not contact`);
+                document.getElementById('tilesNote').textContent = notes.join(' · ');
+
+                document.getElementById('bookBtn').disabled = !isPremium;
+                document.getElementById('bookLock').classList.toggle('hidden', isPremium);
+
+                cards = data.cards || [];
+                pos = 0;
+                buildCards();
+                render();
+            } catch (e) {
+                setNote(e.message, 'bad');
+            }
+        }
+
+        // ── CARDS ──
+        const esc = v => String(v === null || v === undefined ? '' : v)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        const money = n => (n === null || n === undefined) ? '' :
+            '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+        const pctTxt = n => (n === null || n === undefined) ? '' : `${n > 0 ? '+' : ''}${Number(n)}%`;
+        function fmtDate(iso) {
+            if (!iso) return '';
+            const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
+            return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+        }
+        function fmtDateTime(ts) {
+            if (!ts) return '';
+            return new Date(ts).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        }
+
+        function emailFor(c) {
+            const first = c.first_name || 'there';
+            const line = c.policy_type ? c.policy_type.toLowerCase() + ' ' : '';
+            const date = fmtDate(c.renewal_date);
+            if (c.flag === 'High') {
+                return `Hi ${first}, your ${line}policy${c.carrier ? ' with ' + c.carrier : ''} renews on ${date}, and the premium is going from ${money(c.current_premium)} to ${money(c.renewal_premium)}. I'd like to review your options before then. Do you have 10 minutes this week?`;
+            }
+            if (c.flag === 'Watch') {
+                return `Hi ${first}, a heads up that your ${line}renewal on ${date} is going up ${Number(c.premium_change_pct)}%. I can walk you through it or look at other options.`;
+            }
+            return `Hi ${first}, your ${line}policy renews on ${date}. Would you like me to see if adding another policy with us could lower what you pay?`;
+        }
+
+        function cardHtml(c) {
+            const cls = c.flag === 'High' ? 'high' : c.flag === 'Watch' ? 'watch' : 'cross';
+            const since = c.client_since ? `Client since ${String(c.client_since).slice(0, 4)}` : '';
+            const policyBits = [c.policy_type, c.carrier, c.policy_number].filter(Boolean).map(esc).join(' | ');
+            const count = (c.policy_count === null || c.policy_count === undefined) ? '' :
+                `${c.policy_count} polic${c.policy_count === 1 ? 'y' : 'ies'} with agency`;
+            const days = c.days_left === 0 ? 'today' : `${c.days_left} day${c.days_left === 1 ? '' : 's'} left`;
+            const dir = Number(c.premium_change_pct) > 0 ? 'up' : 'down';
+            return `
+                <div class="card">
+                    <div class="card-top"><span class="flag ${cls}">${esc(c.flag)}</span><span class="reason">${esc(c.flag_reason)}</span></div>
+                    <div class="card-name"><strong>${esc(c.client_name)}</strong><span class="muted">${esc(since)}</span></div>
+                    <div class="row"><span>${esc(c.phone)}</span><span class="muted">${esc(c.email)}</span></div>
+                    ${policyBits ? `<div class="muted">${policyBits}</div>` : ''}
+                    <div class="row"><span class="muted">${esc(count)}</span>${c.cross_sell ? '<span class="tag">CROSS-SELL</span>' : ''}</div>
+                    <div class="renew-line">Renews ${esc(fmtDate(c.renewal_date))} (${esc(days)})</div>
+                    <div class="price-line">${esc(money(c.current_premium))} now &rarr; ${esc(money(c.renewal_premium))} new <span class="${dir}">(${esc(pctTxt(c.premium_change_pct))})</span></div>
+                    ${c.producer ? `<div class="muted">Producer: ${esc(c.producer)}</div>` : ''}
+                    <div class="email-box">
+                        <div class="email-head"><span>Draft email${c.email ? '' : ' (no email on file)'}</span>${isPremium ? '' : '<span class="lock">Premium</span>'}</div>
+                        <textarea class="email-text${isPremium ? '' : ' locked'}" ${isPremium ? '' : 'readonly tabindex="-1"'}>${esc(emailFor(c))}</textarea>
+                        <div class="email-actions">
+                            <span class="demo-note"></span>
+                            <button class="btn-small" onclick="demoOnly(this)" ${isPremium ? '' : 'disabled'}>Send</button>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function buildCards() {
+            document.getElementById('track').innerHTML = cards.map(cardHtml).join('');
+        }
+
+        function perView() {
+            const w = window.innerWidth;
+            return w <= 700 ? 1 : w <= 1000 ? 2 : 3;
+        }
+
+        function render() {
+            if (!document.getElementById('track')) return;
+            const n = cards.length, per = perView();
+            document.getElementById('noCards').classList.toggle('hidden', n > 0);
+            document.getElementById('carousel').classList.toggle('hidden', n === 0);
+            pos = Math.max(0, Math.min(pos, Math.max(0, n - per)));
+            const first = document.querySelector('#track .card');
+            const step = first ? first.getBoundingClientRect().width + 16 : 0;
+            document.getElementById('track').style.transform = `translateX(${-pos * step}px)`;
+            document.getElementById('prevBtn').disabled = pos === 0;
+            document.getElementById('nextBtn').disabled = pos + per >= n;
+            document.getElementById('cardCount').textContent =
+                n ? `Cards ${pos + 1} to ${Math.min(pos + per, n)} of ${n}` : '';
+        }
+
+        function slide(dir) {
+            pos += dir * perView();
+            render();
+        }
+
+        // Send and booking do nothing in the demo
+        function demoOnly(btn) {
+            const note = btn.parentElement.querySelector('.demo-note');
+            const msg = 'Demo: nothing is sent.';
+            if (note) { note.textContent = msg; return; }
+            btn.textContent = msg;
+            btn.disabled = true;
+        }
+    </script>
+</body>
+</html>
